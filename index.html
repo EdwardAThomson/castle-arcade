@@ -37,6 +37,8 @@ html,body{height:100%;margin:0;
 #cartbar .tv{color:#9fd0ff;text-decoration:none;border:1px solid #3a4d6a;border-radius:6px;padding:8px 12px;white-space:nowrap;background:none;cursor:pointer;font:inherit}
 #octo a{color:#9fd0ff;text-decoration:none}
 #octo a:hover{text-decoration:underline}
+/* phones and tablets: keep the bar above the handheld short; the links show on desktop and the TV console */
+@media (pointer:coarse){#octo{display:none}}
 #now{flex-basis:100%;text-align:center;opacity:.6;min-height:0}
 #d{position:relative;width:512px;height:826px;background:url(castle_palm.png) 0 0/100% 100% no-repeat;border-radius:14px;
   touch-action:none;-webkit-touch-callout:none}
