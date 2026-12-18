@@ -82,7 +82,7 @@ body.debug #s{outline:2px solid rgba(40,140,255,.9)}
   <b data-b="512" style="left:255px;top:690px;width:74px;height:40px;border-radius:12px"></b>
 </div>
 
-<script src="dist/castlepalm.js?v=76"></script>
+<script src="dist/castlepalm.js?v=77"></script>
 <script>
 'use strict'
 // CastlePalm handheld shell. Boots a CPLM cartridge on the real CPU+PPU+input bus.
@@ -139,8 +139,14 @@ function persistSave(system, bytes) {
 
 function boot(bytes) { rec = null; cartBytes = bytes; sys = new CastlePalm.System(bytes); loadSaveInto(sys, bytes); power = 1; led.className = 'on' }
 function pick(name) {
-  if (!(window.CastlePalm && CastlePalm.carts && CastlePalm.carts[name])) return
-  boot(CastlePalm.carts[name]); curCart = name; cartsel.value = name; now.textContent = ''
+  if (!(window.CastlePalm && CastlePalm.carts)) return
+  if (CastlePalm.carts[name]) { boot(CastlePalm.carts[name]); curCart = name; cartsel.value = name; now.textContent = ''; return }
+  // a big cart is listed but not inside the bundle: fetch its .cpc the first time it is picked
+  const c = (CastlePalm.cartList || []).find(c => c.id === name && c.file); if (!c) return
+  cartsel.value = name; now.textContent = 'loading ' + c.name + '…'
+  fetch(c.file).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer() })
+    .then(b => { CastlePalm.carts[name] = new Uint8Array(b); if (cartsel.value === name) pick(name) })
+    .catch(() => { now.textContent = 'could not load ' + c.name })
 }
 cartsel.onchange = () => pick(cartsel.value)
 document.getElementById('file').onchange = e => {
@@ -155,7 +161,7 @@ document.getElementById('file').onchange = e => {
 if (window.CastlePalm && CastlePalm.cartList) {
   for (const c of CastlePalm.cartList) { const o = document.createElement('option'); o.value = c.id; o.textContent = c.name; cartsel.appendChild(o) }
   const h = location.hash.replace('#', '')                       // #galechase etc. selects a cart
-  pick(CastlePalm.carts[h] ? h : (CastlePalm.cartList[0] && CastlePalm.cartList[0].id))
+  pick(CastlePalm.cartList.some(c => c.id === h) ? h : (CastlePalm.cartList[0] && CastlePalm.cartList[0].id))
 } else { blank(); led.className = ''; now.textContent = 'bundle not loaded — run "npm run bundle", then hard-refresh' }
 
 // 16-bit input word matches the MMIO INPUT layout (MMIO_V0.md)

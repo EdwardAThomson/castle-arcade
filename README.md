@@ -28,6 +28,7 @@ runs even from `file://`), the handheld casing image, and a `carts/` folder of
 | `oathbound.cpc` | **Oathbound** (side-scrolling platformer) | 1 |
 | `pong.cpc` | Pong | 1 |
 | `snake.cpc` | Snake | 1 |
+| `islewalk.cpc` | **Islewalk** (pre-rendered 3D island, work in progress; D-pad walks, A / B turn the camera). 3 MiB, so it is fetched when picked rather than embedded in the bundle | 1 |
 
 Each shell has a cartridge bar at the top (click a title), plus **Load cartridge…**
 to run any `.cpc` from disk, and drag-and-drop onto the screen.
