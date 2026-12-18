@@ -90,7 +90,7 @@
   <div class="note octo"><a href="https://octonion.io/newsletter?from=castlepalm-console" target="_blank" rel="noopener">Sign up for news</a> · <a href="https://octonion.io/feedback?game=castlepalm&amp;from=castle.octonion.io&amp;where=console" target="_blank" rel="noopener">Send feedback</a></div>
 </div>
 
-<script src="dist/castlepalm.js?v=76"></script>
+<script src="dist/castlepalm.js?v=77"></script>
 <script>
 'use strict'
 // CastleStation — the stationary TV-console shell for CastlePalm cartridges.
@@ -155,8 +155,14 @@ document.getElementById('reset').onclick = e => { e.currentTarget.blur(); reset(
 function boot(bytes) { rec = null; cartBytes = bytes; sys = new CastlePalm.System(bytes); loadSaveInto(sys, bytes); power = 1; led.style.opacity = 1 }
 function setActive(name) { for (const b of bar.querySelectorAll('button.cart')) b.classList.toggle('active', b.dataset.cart === name) }
 function pick(name) {
-  if (!(window.CastlePalm && CastlePalm.carts && CastlePalm.carts[name])) return
-  boot(CastlePalm.carts[name]); curCart = name; setActive(name); now.textContent = ''
+  if (!(window.CastlePalm && CastlePalm.carts)) return
+  if (CastlePalm.carts[name]) { boot(CastlePalm.carts[name]); curCart = name; setActive(name); now.textContent = ''; return }
+  // a big cart is listed but not inside the bundle: fetch its .cpc the first time it is picked
+  const c = (CastlePalm.cartList || []).find(c => c.id === name && c.file); if (!c) return
+  setActive(name); now.textContent = 'loading ' + c.name + '…'
+  fetch(c.file).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer() })
+    .then(b => { CastlePalm.carts[name] = new Uint8Array(b); const on = bar.querySelector('button.cart.active'); if (on && on.dataset.cart === name) pick(name) })
+    .catch(() => { now.textContent = 'could not load ' + c.name })
 }
 // cart buttons (with their onclick) are built data-driven in the boot block below
 document.getElementById('file').onchange = e => {
@@ -175,7 +181,7 @@ if (window.CastlePalm && CastlePalm.cartList) {
     btn.onclick = () => pick(c.id); bar.insertBefore(btn, lbl)
   }
   const h = location.hash.replace('#', '')
-  pick(CastlePalm.carts[h] ? h : (CastlePalm.cartList[0] && CastlePalm.cartList[0].id))
+  pick(CastlePalm.cartList.some(c => c.id === h) ? h : (CastlePalm.cartList[0] && CastlePalm.cartList[0].id))
 } else { blank(); now.textContent = 'bundle not loaded — run "npm run bundle", then hard-refresh' }
 
 // --- keyboard: two players on one keyboard ---
